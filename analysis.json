@@ -1,0 +1,97 @@
+{
+ "F0": 73.74314274893571,
+ "SFC0": 1.4115738863457037,
+ "T40": 996.2785545895758,
+ "ideal": {
+  "model_F_N": 95.57900443432399,
+  "model_Tt4": 1018.9179914632235,
+  "model_Tt2": 382.70612566428235,
+  "closed_form_Tt2": 382.70612566428235,
+  "closed_form_Wc": 95.02890629260378,
+  "closed_form_eff": 0.24707241228542265
+ },
+ "loss": {
+  "ideal_F_N": 95.57900443432399,
+  "real_F_N": 73.74314274893571,
+  "loss_N": 21.83586168538828,
+  "loss_pct": 22.845876889618097
+ },
+ "budget": [
+  {
+   "label": "Air mass flow (\u00b11 %)",
+   "key": "mdot",
+   "dF_N": 0.737431427489355,
+   "dSFC": 0.0
+  },
+  {
+   "label": "Turbine entry temperature (\u00b110 K)",
+   "key": "Tt3",
+   "dF_N": 0.8184077679339197,
+   "dSFC": 0.0048354053805534924
+  },
+  {
+   "label": "Compressor efficiency (\u00b10.02)",
+   "key": "eta_c",
+   "dF_N": 1.2979521151848559,
+   "dSFC": 0.018836481018366102
+  },
+  {
+   "label": "Turbine efficiency (\u00b10.02)",
+   "key": "eta_t",
+   "dF_N": 1.1741769983107275,
+   "dSFC": 0.022839482024020974
+  },
+  {
+   "label": "Nozzle coefficient (\u00b10.02)",
+   "key": "eta_n",
+   "dF_N": 0.7641982684205288,
+   "dSFC": 0.01478128146921942
+  },
+  {
+   "label": "Combustor pressure loss (\u00b10.01)",
+   "key": "dp",
+   "dF_N": 0.896267083593159,
+   "dSFC": 0.017367213059396036
+  },
+  {
+   "label": "Mechanical efficiency (\u00b10.01)",
+   "key": "eta_m",
+   "dF_N": 0.5029909577905016,
+   "dSFC": 0.00969425764039622
+  },
+  {
+   "label": "Inlet pressure recovery (\u00b10.01)",
+   "key": "inlet_rec",
+   "dF_N": 0.8684894667766088,
+   "dSFC": 0.01682254387024673
+  },
+  {
+   "label": "Combustion efficiency (\u00b10.01)",
+   "key": "eta_b",
+   "dF_N": 0.02295711532664768,
+   "dSFC": 0.013960029544303643
+  },
+  {
+   "label": "Fuel heating value (\u00b11 %)",
+   "key": "LHV",
+   "dF_N": 0.022725231445448912,
+   "dSFC": 0.013819062466999155
+  }
+ ],
+ "rss_F": 2.583133504667774,
+ "rss_SFC": 0.0467201027247082,
+ "comparison": {
+  "model_F": 73.74314274893571,
+  "pub_F": 74.0,
+  "dev_F": -0.3471043933301209,
+  "model_SFC": 1.4115738863457037,
+  "pub_SFC": 1.45,
+  "dev_SFC": -2.6500768037445703,
+  "model_T": 996.2785545895758,
+  "pub_T": 998.0,
+  "dev_T": -0.17248952008258184,
+  "within_F_uncert": true,
+  "within_SFC_uncert": true,
+  "within_T_uncert": true
+ }
+}

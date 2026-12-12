@@ -1,0 +1,6 @@
+station,tip_radius_mm,hub_radius_mm,tip_diameter_mm,hub_diameter_mm,hub_to_tip
+2,18.971,7.588,37.941,15.176,0.4
+C,15.318,6.893,30.635,13.786,0.45
+3,25.575,12.787,51.15,25.575,0.5
+4,25.784,14.181,51.568,28.362,0.55
+e (exit diameter),,,,33.055,

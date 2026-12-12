@@ -1,0 +1,26 @@
+# Turbojet gas-path annulus: FreeCAD 0.21 or later
+# Run: Macro > Macros... > Execute, or paste into the Python console.
+# Output: turbojet_gas_path.step (saved next to this macro)
+import os
+import FreeCAD as App
+import Part
+
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+doc = App.newDocument("TurbojetGasPath")
+
+# Profile in the XY plane: x = axial position (mm), y = radius (mm).
+outer = [(0.0, 18.9705), (15.0, 18.9705), (45.0, 18.9705), (60.0, 18.9705), (64.7746, 18.6217), (82.3868, 17.3351), (101.7283, 15.922), (110.0, 15.3177), (112.8647, 17.4378), (123.4321, 25.2579), (135.037, 33.846), (140.0, 37.5188), (143.8402, 37.2062), (160.1012, 35.8824), (186.2072, 33.7573), (217.3325, 31.2235), (247.7237, 28.7495), (271.7629, 26.7925), (285.0066, 25.7144), (287.1588, 25.5771), (296.7217, 25.6271), (312.902, 25.7118), (324.9926, 25.775), (327.1588, 25.6829), (336.7217, 23.47), (352.902, 19.7257), (364.9926, 16.9278), (366.7217, 16.5277)]
+inner = [(366.7217, 0.0), (364.9926, 0.613), (352.902, 4.8995), (336.7217, 10.6359), (327.1588, 14.0263), (324.9926, 14.121), (312.902, 13.6997), (296.7217, 13.1359), (287.1588, 12.8026), (285.0066, 12.9011), (271.7629, 13.7788), (247.7237, 15.372), (217.3325, 17.3861), (186.2072, 19.4489), (160.1012, 21.1791), (143.8402, 22.2568), (140.0, 22.5113), (135.037, 19.9275), (123.4321, 13.8859), (112.8647, 8.3844), (110.0, 6.893), (101.7283, 7.008), (82.3868, 7.2769), (64.7746, 7.5218), (60.0, 7.5882), (45.0, 7.5882), (15.0, 7.5882), (0.0, 7.5882)]
+profile_pts = [App.Vector(x, r, 0) for x, r in outer] + [App.Vector(x, r, 0) for x, r in inner]
+wire = Part.makePolygon(profile_pts + [profile_pts[0]])
+face = Part.Face(wire)
+
+# Revolve the profile 360 degrees about the X axis.
+body = face.revolve(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 360)
+part = doc.addObject("Part::Feature", "GasPathAnnulus")
+part.Shape = body
+
+doc.recompute()
+step_path = os.path.join(OUT_DIR, "turbojet_gas_path.step")
+Part.export([part], step_path)
+print("Exported", step_path, "volume (mm^3):", round(body.Volume, 1))

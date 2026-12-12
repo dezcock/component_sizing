@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 3: Component Sizing and Validation</title>
+<style>
+:root{--bg:#07080A;--ink:#E9EAEE;--muted:#7B7F8A;--dim:#4B4F59;--neon:#FF6B1A;--neon2:#FFB067;--glass:rgba(255,255,255,.035);--edge:rgba(255,255,255,.08);--mono:"JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(900px 500px at 85% -10%,rgba(255,107,26,.13),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/44px 44px,var(--bg);font-family:"Inter","Segoe UI",system-ui,Arial,sans-serif}
+header{padding:34px 44px 22px}header .t{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--neon);font-weight:600}header h1{margin:10px 0 0;font-size:30px;font-weight:300}header h1 b{font-weight:650}header p{margin:10px 0 0;font-size:12px;color:var(--muted);max-width:820px;line-height:1.7;font-family:var(--mono)}
+main{display:grid;grid-template-columns:330px 1fr;gap:22px;padding:18px 44px 48px;max-width:1500px;margin:0 auto;align-items:start}
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:18px;padding:20px 22px;backdrop-filter:blur(14px);margin-bottom:22px}
+.panel h2{font-size:11px;font-weight:600;margin:0 0 16px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.side{position:sticky;top:16px}
+label{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:10px;font-size:12px;margin-bottom:9px;color:#C9CBD2}label small{display:block;color:var(--dim);font-size:10.5px;font-family:var(--mono)}
+input[type=number]{width:104px;padding:7px 9px;border:1px solid var(--edge);border-radius:9px;font-size:13px;background:rgba(0,0,0,.4);color:var(--ink);font-family:var(--mono)}
+input[type=number]:focus{outline:none;border-color:rgba(255,107,26,.7);box-shadow:0 0 0 4px rgba(255,107,26,.12)}
+.live{background:linear-gradient(160deg,#1C1410,#0E0E10 70%);border:1px solid #3A2418;border-radius:16px;padding:16px;margin-bottom:16px}
+.live .l{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}.live .v{font-family:var(--mono);font-size:38px;font-weight:600;background:linear-gradient(90deg,var(--neon2),var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:4px}.live .s{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.6}
+button{background:linear-gradient(120deg,var(--neon),var(--neon2));color:#0A0A0B;border:0;padding:9px 14px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:650;margin:3px 4px 3px 0}button.s{background:transparent;color:var(--neon2);border:1px solid rgba(255,255,255,.14)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.card{background:rgba(0,0,0,.35);border:1px solid var(--edge);border-radius:16px;padding:16px 18px}.card .hd{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1.6px}.card .big{font-family:var(--mono);font-size:26px;padding:8px 0 4px}.card .sub{font-family:var(--mono);font-size:10.5px;color:var(--dim)}.card .dev{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--neon2);border:1px solid rgba(255,176,103,.3);border-radius:6px;padding:2px 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}.grid1{display:grid;grid-template-columns:1fr;gap:22px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--edge)}th{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:1.2px}td{color:#C9CBD2}td.num{text-align:right;font-family:var(--mono)}
+.checks{list-style:none;padding:0;margin:0}.checks li{font-size:12px;margin:0 0 7px;padding:8px 12px 8px 30px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--edge);position:relative}.checks li::before{content:"";position:absolute;left:12px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon)}.checks li.fail::before{background:#FF4D4D}.checks li.summary{background:none;border:0;font-family:var(--mono);color:var(--neon2);padding-left:0}.checks li.summary::before{content:none}
+svg{width:100%;height:auto;display:block}.chart-title{font-size:12px;color:#D4D4D8;margin:0 0 8px;font-weight:600}.note{font-size:11.5px;color:var(--dim);line-height:1.7;margin-top:8px}
+canvas#view3d{width:100%;height:auto;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--edge);cursor:grab}
+.explain p,.explain li{font-size:13px;line-height:1.75;color:#C9CBD2}.explain h3{font-size:13px;margin:18px 0 6px;color:var(--neon2)}.explain code{font-family:var(--mono);font-size:12px;color:var(--neon2)}
+.dl button{margin-bottom:6px}
+@media(max-width:1000px){main{grid-template-columns:1fr;padding:16px}.grid2,.cards{grid-template-columns:1fr}.side{position:static}}
+</style></head><body>
+<header><div class="t">Propulsion · Week 3</div><h1>Component Sizing and <b>Validation</b></h1>
+<p>Sizes the components of the published 74 N turbojet from continuity, builds the 3D gas path, checks it, and runs the error analysis. All numbers are calculated in this page.</p></header>
+<main>
+<aside class="side">
+ <section class="panel">
+  <h2>Inputs</h2>
+  <div class="live"><div class="l">Net thrust (Week 2 cycle)</div><div class="v" id="liveThrust">–</div><div class="s" id="liveSub"></div></div>
+  <div id="inputs"></div>
+  <button id="run">Run</button><button class="s" id="reset">Reset to published</button>
+  <p class="note">Change any value and everything updates. Mach numbers and combustor settings are the Week 3 assumptions; the rest is the published engine.</p>
+ </section>
+ <section class="panel dl">
+  <h2>Downloads</h2>
+  <button data-dl="obj">3D model (OBJ)</button><button data-dl="mtl">Colours (MTL)</button>
+  <button data-dl="casing">Casing (STL)</button><button data-dl="hub">Hub (STL)</button><button data-dl="blades">Blades (STL)</button>
+  <button data-dl="fcmacro">FreeCAD macro</button>
+  <button data-dl="csv">Station results (CSV)</button><button data-dl="budget">Error budget (CSV)</button><button data-dl="json">All results (JSON)</button>
+ </section>
+</aside>
+<div>
+ <div class="cards" id="cards"></div>
+ <section class="panel"><h2>Station results (from continuity)</h2>
+  <table><thead><tr><th>Station</th><th class="num">Total T (K)</th><th class="num">Total p (kPa)</th><th class="num">Static T (K)</th><th class="num">Static p (kPa)</th><th class="num">ρ (kg/m³)</th><th class="num">V (m/s)</th><th class="num">Mach</th><th class="num">Area (cm²)</th></tr></thead><tbody id="stationRows"></tbody></table>
+ </section>
+ <div class="grid2">
+  <section class="panel"><h2>Component dimensions</h2><table><tbody id="geomRows"></tbody></table></section>
+  <section class="panel"><h2>Checks</h2><ul class="checks" id="checks"></ul></section>
+ </div>
+ <section class="panel" style="margin-top:22px"><h2>Comparison with published data</h2>
+  <table><thead><tr><th>Quantity</th><th class="num">Model</th><th class="num">Published</th><th class="num">Difference</th></tr></thead><tbody id="compRows"></tbody></table></section>
+ <div class="grid2" style="margin-top:22px">
+  <section class="panel"><div class="chart-title">Flow area at each station (cm²)</div><svg id="chartAreas"></svg>
+   <p class="note">Area = ṁ / (ρ V). ρ and V come from the static conditions at each station.</p></section>
+  <section class="panel"><div class="chart-title">Density at each station (kg/m³)</div><svg id="chartDensity"></svg>
+   <p class="note">ρ = p / (R T), using the static pressure and temperature.</p></section>
+  <section class="panel"><div class="chart-title">Total and static pressure (kPa)</div><svg id="chartPressure"></svg>
+   <p class="note">Total pressure from the Week 2 cycle; static pressure from the Mach number at each station.</p></section>
+  <section class="panel"><div class="chart-title">Mach number along the path</div><svg id="chartMach"></svg>
+   <p class="note">Mach numbers are the Week 3 assumptions in the inputs panel (stations 2, C, 3, 4), and the nozzle exit value is calculated.</p></section>
+ </div>
+ <section class="panel" style="margin-top:22px"><div class="chart-title">Side profile of the gas path (mm, to scale)</div><svg id="chartProfile"></svg>
+  <p class="note">Outer line = casing, inner line = hub. Section lengths are assumed except the combustor, which comes from its residence time.</p></section>
+ <section class="panel" style="margin-top:22px"><div class="chart-title">3D model (drag to rotate)</div><canvas id="view3d" width="1000" height="460"></canvas>
+  <p class="note">The same geometry as the OBJ and STL downloads. Orange plates are the blade rows.</p></section>
+ <div class="grid2" style="margin-top:22px">
+  <section class="panel"><div class="chart-title">Thrust waterfall (N)</div><svg id="chartWaterfall"></svg>
+   <p class="note">Starts from the ideal, loss-free cycle. Each real loss is switched on in turn, and the bar shows its thrust change.</p></section>
+  <section class="panel"><div class="chart-title">Error budget: thrust effect (N)</div><svg id="chartBudget"></svg>
+   <p class="note">Each input is moved by its uncertainty while the rest are held. The combined value is the root-sum-square.</p></section>
+  <section class="panel"><div class="chart-title">Thrust sensitivity (N)</div><svg id="chartSens"></svg>
+   <p class="note">Light = input decreased, orange = input increased.</p></section>
+  <section class="panel"><div class="chart-title">Effect of the Mach assumptions on flow area (%)</div><svg id="chartMachSens"></svg>
+   <p class="note">Each Mach number is moved by ±0.05 and the area change is recalculated.</p></section>
+ </div>
+ <section class="panel explain" style="margin-top:22px"><h2>How the software produced these results</h2>
+  <h3>1. Week 2 cycle</h3><p>The thrust, SFC, exhaust temperature and station total values come from the Week 2 cycle model: compressor work from <code>cp (Tt2 − Tt0)</code>, fuel-air ratio from <code>cpg (Tt3 − Tt2) / (ηb LHV)</code>, turbine exit from the work balance, and the choked or unchoked nozzle test <code>p0 &lt; p*</code>.</p>
+  <h3>2. Static conditions</h3><p>At each station the static temperature and pressure are found from the total values and the Mach number:</p><p><code>T = Tt / (1 + (γ−1)/2 M²)</code></p><p><code>p = pt / (1 + (γ−1)/2 M²)^(γ/(γ−1))</code></p><p>Hot-gas stations use γg and the hot-gas gas constant.</p>
+  <h3>3. Continuity and areas</h3><p>Density is <code>ρ = p / (R T)</code> and velocity is <code>V = M √(γ R T)</code>. The flow area is <code>A = ṁ / (ρ V)</code>, with ṁ = 0.155 kg/s for air and ṁ(1 + f) for hot gas. The nozzle exit area uses its exit static state.</p>
+  <h3>4. Radii and geometry</h3><p>Each annulus radius comes from its area and hub-to-tip ratio: <code>rt = √(A / (π(1 − h²)))</code>, <code>rh = h rt</code>. The casing and hub are smooth profiles through the station radii. Section lengths are assumed (inlet 60 mm, compressor 50 mm, diffuser 30 mm, turbine 40 mm, nozzle 40 mm). The 3D model and the OBJ and STL files are generated from these profiles, and blade plates are placed at the compressor and turbine rows.</p>
+  <h3>5. Combustor</h3><p>The combustor area is <code>A = ṁ / (ρC V_ref)</code> with V_ref = 25 m/s. Its volume is <code>V = ṁ τ / ρ_mean</code> with τ = 4 ms, and its length is <code>L = V / A</code>. The Week 3 length is about 147 mm with a 75 mm outer diameter.</p>
+  <h3>6. Independent check</h3><p>The ideal cycle is the same model with every efficiency set to 1 and every loss set to 0. Its compressor exit temperature is compared with the closed form <code>T0 r^((γ−1)/γ)</code>.</p>
+  <h3>7. Error budget</h3><p>Each input is moved up and down by its uncertainty (1 % for mass flow and heating value, the stated step for the rest). The largest thrust change is kept for each input, and the combined uncertainty is <code>√Σ dF²</code>. The same method gives the SFC uncertainty.</p>
+  <h3>8. Comparison and checks</h3><p>The model thrust, SFC and exhaust temperature are compared with the published values. A check passes when the published value is inside the model uncertainty (for thrust, SFC) or within 10 K (for exhaust temperature). Continuity is re-tested at every station.</p>
+  <h3>9. Downloads</h3><p>The OBJ, STL and FreeCAD macro files are built from the same profiles and blade positions as the on-screen model. Open the OBJ in FreeCAD, MeshLab, Blender or Windows 3D Viewer. The FreeCAD macro writes a STEP file when run in FreeCAD 0.21 or later.</p>
+ </section>
+</div></main>
+<script>
+
+// ---------------- Model (same equations as thrust_simulator.py) ----------------
+const DEFAULTS = {
+  r: 2.7, Tt3: 1100, mdot: 0.155, eta_c: 0.79, eta_t: 0.80, dp: 0.05,
+  eta_b: 0.99, eta_m: 0.99, eta_n: 0.97, inlet_rec: 0.98, LHV: 43100,
+  g: 1.40, R: 287, cp: 1.005, gg: 1.33, cpg: 1.15,
+  M0: 0.0, T0: 288.15, p0: 101.325
+};
+const PUBLISHED = { thrust_N: 74.0, sfc_kg_daN_h: 1.45, egt_K: 998.0 };
+const PUB_KEYS = ["r","Tt3","mdot","eta_c","eta_t","dp"];
+
+const FIELDS = [
+  { k:"r", label:"Overall pressure ratio", unit:"–", min:1.0001, max:1000, step:0.1, pub:true },
+  { k:"Tt3", label:"Turbine entry temperature", unit:"K", min:0.0001, max:100000, step:5, pub:true },
+  { k:"mdot", label:"Air mass flow", unit:"kg/s", min:0.0000001, max:1000000, step:0.005, pub:true },
+  { k:"eta_c", label:"Compressor efficiency", unit:"–", min:0.0001, max:1, step:0.01, pub:true },
+  { k:"eta_t", label:"Turbine efficiency", unit:"–", min:0.0001, max:1, step:0.01, pub:true },
+  { k:"dp", label:"Combustor pressure loss", unit:"–", min:0, max:0.9999, step:0.01, pub:true },
+  { k:"eta_b", label:"Combustion efficiency", unit:"–", min:0.0001, max:1, step:0.01 },
+  { k:"eta_m", label:"Mechanical efficiency", unit:"–", min:0.0001, max:1, step:0.01 },
+  { k:"eta_n", label:"Nozzle coefficient", unit:"–", min:0.0001, max:1, step:0.01 },
+  { k:"inlet_rec", label:"Inlet pressure recovery", unit:"–", min:0.0001, max:1, step:0.01 },
+  { k:"LHV", label:"Fuel heating value", unit:"kJ/kg", min:0.0001, max:1000000, step:100 },
+  { k:"p0", label:"Ambient pressure", unit:"kPa", min:0.0001, max:100000, step:0.1 },
+];
+
+class InputError extends Error {}
+function checkInputs(r, M0, T0, p0, s) {
+  const bad = [];
+  if (!(r > 1)) bad.push("pressure ratio must be greater than 1");
+  if (!(T0 > 0)) bad.push("ambient temperature must be above 0 K");
+  if (!(p0 > 0)) bad.push("ambient pressure must be above 0 kPa");
+  if (!(M0 >= 0 && M0 < 1.5)) bad.push("flight Mach number must be from 0 to 1.5");
+  for (const k of ["eta_c","eta_t","eta_b","eta_m","eta_n"]) if (!(s[k] > 0 && s[k] <= 1)) bad.push(`${k} must be above 0 and at most 1`);
+  if (!(s.dp >= 0 && s.dp < 1)) bad.push("combustor pressure loss must be from 0 up to (not including) 1");
+  if (!(s.inlet_rec > 0 && s.inlet_rec <= 1)) bad.push("inlet pressure recovery must be above 0 and at most 1");
+  if (!(s.mdot > 0)) bad.push("air mass flow must be above 0 kg/s");
+  if (!(s.LHV > 0)) bad.push("fuel heating value must be above 0 kJ/kg");
+  if (bad.length) throw new InputError(bad.join("; "));
+  const g = s.g, Tt0 = T0*(1+(g-1)/2*M0*M0), Tt2 = Tt0 + Tt0*(Math.pow(r,(g-1)/g)-1)/s.eta_c;
+  if (!(s.Tt3 > Tt2)) throw new InputError(`turbine entry temperature (${s.Tt3.toFixed(0)} K) must be above the compressor exit temperature (${Tt2.toFixed(0)} K) at this pressure ratio`);
+}
+function cycle(r, M0, T0, p0, s) {
+  checkInputs(r, M0, T0, p0, s);
+  const g=s.g, R=s.R, cp=s.cp, gg=s.gg, cpg=s.cpg;
+  const a0 = Math.sqrt(g*R*T0), V0 = M0*a0;
+  const Tt0 = T0*(1+(g-1)/2*M0*M0);
+  const pt0 = p0*Math.pow(1+(g-1)/2*M0*M0, g/(g-1));
+  const pt2 = s.inlet_rec*pt0;
+  const Tt2 = Tt0 + Tt0*(Math.pow(r,(g-1)/g)-1)/s.eta_c;
+  const Wc = cp*(Tt2-Tt0);
+  const f = cpg*(s.Tt3-Tt2)/(s.eta_b*s.LHV);
+  const Tt4 = s.Tt3 - Wc/(s.eta_m*(1+f)*cpg);
+  const pt3 = pt2*r*(1-s.dp);
+  const pt4 = pt3*Math.pow(1-(s.Tt3-Tt4)/(s.eta_t*s.Tt3), gg/(gg-1));
+  const Rg = cpg*1000*(gg-1)/gg;
+  const crit = Math.pow(2/(gg+1), gg/(gg-1));
+  const choked = p0 < pt4*crit;
+  let Ve, pe, Ae;
+  if (choked) {
+    const Te = Tt4*2/(gg+1);
+    Ve = Math.sqrt(s.eta_n)*Math.sqrt(gg*Rg*Te);
+    pe = pt4*crit;
+    const mgas = (1+f)*s.mdot;
+    Ae = mgas*Math.sqrt(Tt4)/(pt4*1000*Math.sqrt(gg/Rg)*Math.pow(2/(gg+1),(gg+1)/(2*(gg-1))));
+  } else {
+    Ve = Math.sqrt(2*cpg*1000*Tt4*(1-Math.pow(p0/pt4,(gg-1)/gg))*s.eta_n);
+    pe = p0; Ae = 0;
+  }
+  const Fmom = s.mdot*((1+f)*Ve-V0)/1000;
+  const Fpress = (pe-p0)*Ae;
+  const F = Fmom + Fpress;
+  const TSFC = 3600*f/(((1+f)*Ve-V0)+(pe-p0)*Ae*1000/s.mdot);
+  return { a0, V0, Tt0, pt0, pt2, Tt2, Wc, f, Tt4, pt3, pt4, crit, choked, pe, Ve, Ae,
+           Fmom, Fpress, F_N: F*1000, TSFC, ratio: p0/pt4 };
+}
+
+// ===================== Week 3 logic (mirrors sizing.py, geometry.py, analysis.py) =====================
+const MACH = {"2":0.45,"C":0.30,"3":0.20,"4":0.35};
+const HUB  = {"2":0.40,"C":0.45,"3":0.50,"4":0.55};
+const LEN  = {inlet:60, compressor:50, diffuser:30, turbine:40, nozzle:40};
+let VREF = 25.0, TAU = 0.004; const HUB_COMB = 0.60;
+const RAIR = 287.0;
+
+function ease(a,b,t){ const s=0.5-0.5*Math.cos(Math.PI*t); return a+(b-a)*s; }
+function annulus(A,h){ const rt=Math.sqrt(A/(Math.PI*(1-h*h))); return {rt, rh:h*rt}; }
+function staticFromTotal(Tt,pt,M,g){
+  const T=Tt/(1+(g-1)/2*M*M), p=pt/Math.pow(1+(g-1)/2*M*M, g/(g-1)); return {T,p};
+}
+function areaAtMach(mdot,Tt,pt,M,g,R){
+  const {T,p}=staticFromTotal(Tt,pt,M,g);
+  const rho=p*1000/(R*T), V=M*Math.sqrt(g*R*T);
+  return {A:mdot/(rho*V), T, p, rho, V, M};
+}
+
+// Build the Week 2 cycle and all Week 3 sizing from the inputs
+function week3(sIn){
+  const s=Object.assign({},DEFAULTS,sIn);
+  const r=s.r, T0=s.T0, p0=s.p0;
+  const x=cycle(r,0,T0,p0,s);
+  const g=s.g, gg=s.gg, cpg=s.cpg, cp=s.cp;
+  const Rg=cpg*1000*(gg-1)/gg;
+  const mdotA=s.mdot, mdotG=mdotA*(1+x.f);
+  const st={};
+  st["2"]=Object.assign({Tt:x.Tt0, pt:x.pt2, gas:"air"}, areaAtMach(mdotA,x.Tt0,x.pt2,MACH["2"],g,RAIR));
+  st["C"]=Object.assign({Tt:x.Tt2, pt:x.pt2*r, gas:"air"}, areaAtMach(mdotA,x.Tt2,x.pt2*r,MACH["C"],g,RAIR));
+  st["3"]=Object.assign({Tt:s.Tt3, pt:x.pt3, gas:"hot"}, areaAtMach(mdotG,s.Tt3,x.pt3,MACH["3"],gg,Rg));
+  st["4"]=Object.assign({Tt:x.Tt4, pt:x.pt4, gas:"hot"}, areaAtMach(mdotG,x.Tt4,x.pt4,MACH["4"],gg,Rg));
+  const Te=x.Tt4-x.Ve*x.Ve/(2*cpg*1000);
+  const rhoE=p0*1000/(Rg*Te), Ae=mdotG/(rhoE*x.Ve), Me=x.Ve/Math.sqrt(gg*Rg*Te);
+  st["e"]={Tt:x.Tt4, pt:x.pt4, T:Te, p:p0, rho:rhoE, V:x.Ve, M:Me, A:Ae, gas:"hot"};
+  // combustor
+  const rhoMean=0.5*(st["C"].rho+st["3"].rho);
+  const Acomb=mdotA/(st["C"].rho*VREF);
+  const Vcomb=mdotA*TAU/rhoMean;
+  const Lcomb=Vcomb/Acomb;
+  const combR=annulus(Acomb,HUB_COMB);
+  // radii
+  const R={};
+  for(const k of ["2","C","3","4"]){ const a=annulus(st[k].A,HUB[k]); R["rt"+k]=a.rt*1000; R["rh"+k]=a.rh*1000; }
+  R.rexit=Math.sqrt(Ae/Math.PI)*1000;
+  R.rtcomb=combR.rt*1000; R.rhcomb=combR.rh*1000;
+  return {x, st, s, Acomb, Vcomb, Lcomb, combR, R, mdotA, mdotG, Ae, Rg};
+}
+
+// ---- geometry (mm), same layout as geometry.py ----
+function layout(Lcomb_mm){
+  const xc0=LEN.inlet, xd0=xc0+LEN.compressor, xb0=xd0+LEN.diffuser, xt0=xb0+Lcomb_mm, xn0=xt0+LEN.turbine, xe=xn0+LEN.nozzle;
+  return {xc0,xd0,xb0,xt0,xn0,xe};
+}
+function profiles(W){
+  const L=layout(W.Lcomb*1000), R=W.R; const outer=[], hub=[];
+  const seg=(x0,x1,n,fo,fh)=>{ for(let i=0;i<=n;i++){ const t=i/n; outer.push([ease(x0,x1,t), fo(t)]); hub.push([ease(x0,x1,t), fh(t)]);} };
+  seg(0,L.xc0,12,()=>R.rt2,()=>R.rh2);
+  seg(L.xc0,L.xd0,15,t=>ease(R.rt2,R.rtC,t),t=>ease(R.rh2,R.rhC,t));
+  seg(L.xd0,L.xb0,15,t=>ease(R.rtC,R.rtcomb,t),t=>ease(R.rhC,R.rhcomb,t));
+  seg(L.xb0,L.xt0,29,t=>ease(R.rtcomb,R.rt3,t),t=>ease(R.rhcomb,R.rh3,t));
+  seg(L.xt0,L.xn0,15,t=>ease(R.rt3,R.rt4,t),t=>ease(R.rh3,R.rh4,t));
+  seg(L.xn0,L.xe,15,t=>ease(R.rt4,R.rexit,t),t=>ease(R.rh4,0,t));
+  return {outer, hub, L};
+}
+// ---- triangles: surface of revolution about x ----
+function revolve(prof,n,flip){
+  const tris=[];
+  for(let i=0;i<prof.length-1;i++){
+    const [x0,r0]=prof[i], [x1,r1]=prof[i+1];
+    for(let j=0;j<n;j++){
+      const a0=2*Math.PI*j/n, a1=2*Math.PI*(j+1)/n;
+      const p00=[x0,r0*Math.cos(a0),r0*Math.sin(a0)], p01=[x0,r0*Math.cos(a1),r0*Math.sin(a1)];
+      const p10=[x1,r1*Math.cos(a0),r1*Math.sin(a0)], p11=[x1,r1*Math.cos(a1),r1*Math.sin(a1)];
+      let t1=[p00,p10,p11], t2=[p00,p11,p01];
+      if(flip){ t1=t1.reverse(); t2=t2.reverse(); }
+      tris.push(t1,t2);
+    }
+  }
+  return tris;
+}
+function bladeRow(x,rt,rh,count,chord,thick=0.6){
+  const tris=[];
+  for(let k=0;k<count;k++){
+    const a=2*Math.PI*k/count, w=(chord/2)/Math.max(rt,1), da=thick/2/Math.max(rt,1);
+    const P=(r,ang)=>[x,r*Math.cos(ang),r*Math.sin(ang)];
+    const A=P(rh,a-w),B=P(rh,a+w),C=P(rt,a+w),D=P(rt,a-w);
+    tris.push([A,B,C],[A,C,D]);
+    const A2=P(rh,a-w-da),B2=P(rh,a+w+da),C2=P(rt,a+w+da),D2=P(rt,a-w-da);
+    tris.push([A2,B2,C2],[A2,C2,D2]);
+  }
+  return tris;
+}
+function assembly(W){
+  const P=profiles(W), L=P.L;
+  const comp=[L.xc0+8,L.xc0+18,L.xc0+28,L.xc0+38,L.xc0+48];
+  const turb=[L.xt0+8,L.xt0+18,L.xt0+28];
+  const bl=[];
+  comp.forEach((xr)=>{ const t=(xr-L.xc0)/LEN.compressor; const tt=Math.min(Math.max(t,0),1);
+    const rt=ease(W.R.rt2,W.R.rtC,tt), rh=ease(W.R.rh2,W.R.rhC,tt); bl.push(...bladeRow(xr,rt,rh,16,0.8*(rt-rh))); });
+  turb.forEach((xr)=>{ const t=(xr-L.xt0)/LEN.turbine; const tt=Math.min(Math.max(t,0),1);
+    const rt=ease(W.R.rt3,W.R.rt4,tt), rh=ease(W.R.rh3,W.R.rh4,tt); bl.push(...bladeRow(xr,rt,rh,24,0.8*(rt-rh))); });
+  return {casing: revolve(P.outer,72,false), hub: revolve(P.hub,72,true), blades: bl, P};
+}
+function toOBJ(parts){
+  let out="mtllib engine_assembly.mtl\n", idx=1;
+  const group=(name,mat,tris)=>{ out+=`g ${name}\nusemtl ${mat}\n`;
+    for(const t of tris){ for(const p of t) out+=`v ${p[0].toFixed(4)} ${p[1].toFixed(4)} ${p[2].toFixed(4)}\n`; out+=`f ${idx} ${idx+1} ${idx+2}\n`; idx+=3; } };
+  group("casing","casing_mat",parts.casing); group("hub","hub_mat",parts.hub); group("blades","blade_mat",parts.blades);
+  return out;
+}
+function toSTL(tris,name){
+  let s=`solid ${name}\n`;
+  for(const t of tris){
+    const [a,b,c]=t; const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]; const L=Math.hypot(...n)||1; n=n.map(q=>q/L);
+    s+=`  facet normal ${n[0].toExponential(6)} ${n[1].toExponential(6)} ${n[2].toExponential(6)}\n    outer loop\n`;
+    for(const p of t) s+=`      vertex ${p[0].toExponential(6)} ${p[1].toExponential(6)} ${p[2].toExponential(6)}\n`;
+    s+="    endloop\n  endfacet\n";
+  }
+  return s+`endsolid ${name}\n`;
+}
+
+// ---- analysis: ideal check, error budget, Mach sensitivity, waterfall ----
+function analysis(sIn){
+  const W=week3(sIn), s=W.s, F0=W.x.F_N;
+  const ideal=cycle(s.r,0,s.T0,s.p0,Object.assign({},s,{eta_c:1,eta_t:1,eta_n:1,eta_m:1,eta_b:1,dp:0,inlet_rec:1}));
+  const g=s.g; const Tt2c=s.T0*Math.pow(s.r,(g-1)/g);
+  const budgetDefs=[["Air mass flow (±1 %)","mdot",0.01,"rel"],["Turbine entry temperature (±10 K)","Tt3",10,"abs"],
+    ["Compressor efficiency (±0.02)","eta_c",0.02,"abs"],["Turbine efficiency (±0.02)","eta_t",0.02,"abs"],
+    ["Nozzle coefficient (±0.02)","eta_n",0.02,"abs"],["Combustor pressure loss (±0.01)","dp",0.01,"abs"],
+    ["Mechanical efficiency (±0.01)","eta_m",0.01,"abs"],["Inlet pressure recovery (±0.01)","inlet_rec",0.01,"abs"],
+    ["Combustion efficiency (±0.01)","eta_b",0.01,"abs"],["Fuel heating value (±1 %)","LHV",0.01,"rel"]];
+  const budget=budgetDefs.map(([label,key,d,kind])=>{
+    const v0=s[key], dv= kind==="rel"? v0*d : d;
+    const up=cycle(s.r,0,s.T0,s.p0,Object.assign({},s,{[key]:v0+dv}));
+    const dn=cycle(s.r,0,s.T0,s.p0,Object.assign({},s,{[key]:v0-dv}));
+    const S0=W.x.TSFC*10;
+    return {label, dF:Math.max(Math.abs(up.F_N-F0),Math.abs(dn.F_N-F0)), dS:Math.max(Math.abs(up.TSFC*10-S0),Math.abs(dn.TSFC*10-S0))};
+  });
+  const rssF=Math.sqrt(budget.reduce((a,b)=>a+b.dF*b.dF,0)), rssS=Math.sqrt(budget.reduce((a,b)=>a+b.dS*b.dS,0));
+  // waterfall: each real loss switched on in turn
+  const order=[["Compressor efficiency",{eta_c:s.eta_c}],["Turbine efficiency",{eta_t:s.eta_t}],["Combustor pressure loss",{dp:s.dp}],
+    ["Nozzle coefficient",{eta_n:s.eta_n}],["Mechanical efficiency",{eta_m:s.eta_m}],["Inlet recovery",{inlet_rec:s.inlet_rec}],["Combustion efficiency",{eta_b:s.eta_b}]];
+  let cur=Object.assign({},s,{eta_c:1,eta_t:1,eta_n:1,eta_m:1,eta_b:1,dp:0,inlet_rec:1}); let prev=ideal.F_N; const wf=[];
+  for(const [lab,ch] of order){ cur=Object.assign({},cur,ch); const F=cycle(s.r,0,s.T0,s.p0,cur).F_N; wf.push([lab,F-prev]); prev=F; }
+  // Mach sensitivity (area change for +/-0.05)
+  const ms=[];
+  for(const [k,Tt,pt,mdot,g_,R_] of [["2",W.st["2"].Tt,W.st["2"].pt,W.mdotA,s.g,RAIR],["3",W.st["3"].Tt,W.st["3"].pt,W.mdotG,s.gg,W.Rg]]){
+    const base=areaAtMach(mdot,Tt,pt,MACH[k],g_,R_).A;
+    for(const dm of [-0.05,0.05]){ const a=areaAtMach(mdot,Tt,pt,MACH[k]+dm,g_,R_).A; ms.push([`station ${k}, Mach ${MACH[k].toFixed(2)}${dm>0?"+":""}${dm.toFixed(2)}`, 100*(a-base)/base]); }
+  }
+  // comparison and checks
+  const cmp={F0, pubF:74.0, dF:100*(F0-74)/74, S0:W.x.TSFC*10, pubS:1.45, dS:100*(W.x.TSFC*10-1.45)/1.45, T40:W.x.Tt4, pubT:998, dT:100*(W.x.Tt4-998)/998};
+  return {W, ideal, Tt2c, budget, rssF, rssS, wf, ms, cmp, idealF:ideal.F_N, lossN: ideal.F_N-F0};
+}
+// ===================== UI =====================
+const NS="http://www.w3.org/2000/svg";
+const elx=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const ff=(x,d=2)=>Number(x).toFixed(d);
+function clearSvg(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function saveFile(name,text){const b=new Blob([text],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();}
+
+const INPUTS=[
+ ["r","Overall pressure ratio","–",2.7,0.1],["Tt3","Turbine entry temperature","K",1100,5],
+ ["mdot","Air mass flow","kg/s",0.155,0.005],["eta_c","Compressor efficiency","–",0.79,0.01],
+ ["eta_t","Turbine efficiency","–",0.80,0.01],["dp","Combustor pressure loss","–",0.05,0.01],
+ ["VREF","Combustor reference velocity","m/s",25,1],["TAU","Combustor residence time","ms",4,0.5],
+ ["M2","Mach at station 2","–",0.45,0.05],["MC","Mach at station C","–",0.30,0.05],
+ ["M3","Mach at station 3","–",0.20,0.05],["M4","Mach at station 4","–",0.35,0.05]];
+const inputsDiv=document.getElementById("inputs");
+for(const [k,label,unit,val,step] of INPUTS){
+  const lab=document.createElement("label");
+  lab.innerHTML=`<span>${label}<small>${unit}</small></span><input type="number" id="in_${k}" step="${step}" value="${val}">`;
+  inputsDiv.appendChild(lab);
+}
+function readInputs(){
+  const v={};
+  for(const [k] of INPUTS){ v[k]=parseFloat(document.getElementById("in_"+k).value); }
+  return v;
+}
+let A=null;
+function run(){
+  const v=readInputs();
+  if(!Object.values(v).every(isFinite)){ document.getElementById("liveSub").textContent="Enter a number in every field."; return; }
+  MACH["2"]=v.M2; MACH["C"]=v.MC; MACH["3"]=v.M3; MACH["4"]=v.M4;
+  VREF=v.VREF; TAU=v.TAU/1000;
+  try{ A=analysis({r:v.r,Tt3:v.Tt3,mdot:v.mdot,eta_c:v.eta_c,eta_t:v.eta_t,dp:v.dp}); }
+  catch(e){ document.getElementById("liveSub").textContent="Cannot calculate: "+e.message; return; }
+  render(A);
+}
+
+// ---------- chart helpers ----------
+function barChart(svg,labels,vals,{W=640,H=260,unit="",color="#1F4E79",fmtv=(x)=>ff(x,2),ymin=0}={}){
+  clearSvg(svg); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pad={l:56,r:16,t:16,b:44}; const x0=pad.l,x1=W-pad.r,y0=H-pad.b,y1=pad.t;
+  const vmax=Math.max(...vals)*1.15, vmin=Math.min(ymin,...vals);
+  const sy=v=>y0-(v-vmin)/(vmax-vmin)*(y0-y1);
+  elx("line",{x1:x0,y1:y0,x2:x1,y2:y0,stroke:"#3A3A42"},svg);
+  elx("line",{x1:x0,y1:y1,x2:x0,y2:y0,stroke:"#3A3A42"},svg);
+  const bw=(x1-x0)/vals.length*0.6;
+  vals.forEach((v,i)=>{
+    const cx=x0+(i+0.5)*(x1-x0)/vals.length;
+    elx("rect",{x:cx-bw/2,y:sy(Math.max(v,0)),width:bw,height:Math.abs(sy(v)-sy(0)),fill:Array.isArray(color)?color[i%color.length]:color,rx:2},svg);
+    elx("text",{x:cx,y:sy(v)-6,"text-anchor":"middle","font-size":11,fill:"#E9EAEE"},svg).textContent=fmtv(v);
+    elx("text",{x:cx,y:y0+16,"text-anchor":"middle","font-size":11,fill:"#8A8A93"},svg).textContent=labels[i];
+  });
+  elx("text",{x:x0-6,y:y1+4,"text-anchor":"end","font-size":10,fill:"#8A8A93"},svg).textContent=unit;
+}
+function lineChart(svg,xs,series,{W=640,H=260,xlab="",ylab="",xfmt=(x)=>x}={}){
+  clearSvg(svg); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pad={l:56,r:16,t:16,b:40}; const x0=pad.l,x1=W-pad.r,y0=H-pad.b,y1=pad.t;
+  const all=series.flatMap(s=>s.ys); const ymin=Math.min(...all), ymax=Math.max(...all); const pr=(ymax-ymin)*0.12||1;
+  const sx=i=>x0+i/(xs.length-1)*(x1-x0), sy=v=>y0-(v-(ymin-pr))/((ymax+pr)-(ymin-pr))*(y0-y1);
+  elx("line",{x1:x0,y1:y0,x2:x1,y2:y0,stroke:"#3A3A42"},svg); elx("line",{x1:x0,y1:y1,x2:x0,y2:y0,stroke:"#3A3A42"},svg);
+  xs.forEach((x,i)=>elx("text",{x:sx(i),y:y0+16,"text-anchor":"middle","font-size":10,fill:"#8A8A93"},svg).textContent=xfmt(x));
+  series.forEach(s=>{
+    elx("polyline",{points:s.ys.map((y,i)=>`${sx(i)},${sy(y)}`).join(" "),fill:"none",stroke:s.color,"stroke-width":2.2,"stroke-dasharray":s.dash||""},svg);
+    s.ys.forEach((y,i)=>elx("circle",{cx:sx(i),cy:sy(y),r:3.5,fill:s.color},svg));
+  });
+  elx("text",{x:(x0+x1)/2,y:H-6,"text-anchor":"middle","font-size":11,fill:"#8A8A93"},svg).textContent=xlab;
+  elx("text",{x:12,y:(y0+y1)/2,"text-anchor":"middle","font-size":11,fill:"#8A8A93",transform:`rotate(-90 12 ${(y0+y1)/2})`},svg).textContent=ylab;
+}
+function hbar(svg,labels,vals,{W=760,unit="N",color="#1F4E79"}={}){
+  const H=Math.max(200,labels.length*34+30); clearSvg(svg); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pad={l:300,r:90,t:10,b:20}; const x0=pad.l,x1=W-pad.r; const mx=Math.max(...vals)*1.15||1; const rh=(H-pad.t-pad.b)/labels.length;
+  labels.forEach((l,i)=>{ const y=pad.t+i*rh+rh*0.2, h=rh*0.6, w=vals[i]/mx*(x1-x0);
+    elx("rect",{x:x0,y,width:Math.max(w,1),height:h,fill:color,rx:2},svg);
+    elx("text",{x:x0-8,y:y+h/2+4,"text-anchor":"end","font-size":11,fill:"#D4D4D8"},svg).textContent=l;
+    elx("text",{x:x0+w+6,y:y+h/2+4,"font-size":11,fill:"#E9EAEE"},svg).textContent=`±${ff(vals[i],2)} ${unit}`; });
+}
+function waterfall(svg,start,steps,end){
+  const W=760,H=300; clearSvg(svg); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pad={l:56,r:16,t:16,b:70}; const x0=pad.l,x1=W-pad.r,y0=H-pad.b,y1=pad.t;
+  const SHORT={"Compressor efficiency":"Compressor","Turbine efficiency":"Turbine","Combustor pressure loss":"Comb. loss","Nozzle coefficient":"Nozzle","Mechanical efficiency":"Mechanical","Inlet recovery":"Inlet","Combustion efficiency":"Comb. eff."};
+  const labels=["Ideal",...steps.map(s=>SHORT[s[0]]||s[0]),"Real"];
+  const top=start*1.12; const sy=v=>y0-v/top*(y0-y1); const n=labels.length; const bw=(x1-x0)/n*0.6;
+  const cx=i=>x0+(i+0.5)*(x1-x0)/n;
+  elx("rect",{x:cx(0)-bw/2,y:sy(start),width:bw,height:sy(0)-sy(start),fill:"#7F7F7F"},svg);
+  elx("text",{x:cx(0),y:sy(start)-6,"text-anchor":"middle","font-size":11,fill:"#E9EAEE"},svg).textContent=ff(start,2);
+  let run=start;
+  steps.forEach((s,i)=>{
+    const d=s[1]; const lo=Math.min(run,run+d), hi=Math.max(run,run+d);
+    elx("rect",{x:cx(i+1)-bw/2,y:sy(hi),width:bw,height:Math.max(sy(lo)-sy(hi),1),fill:d<0?"#FF6B1A":"#2E75B6"},svg);
+    elx("text",{x:cx(i+1),y:sy(hi)-6,"text-anchor":"middle","font-size":10,fill:"#E9EAEE"},svg).textContent=(d>=0?"+":"")+ff(d,2);
+    run+=d;
+  });
+  elx("rect",{x:cx(n-1)-bw/2,y:sy(end),width:bw,height:sy(0)-sy(end),fill:"#1F4E79"},svg);
+  elx("text",{x:cx(n-1),y:sy(end)-6,"text-anchor":"middle","font-size":11,fill:"#E9EAEE"},svg).textContent=ff(end,2);
+  labels.forEach((l,i)=>{ const t=elx("text",{x:cx(i),y:y0+14,"text-anchor":"end","font-size":9,fill:"#8A8A93",transform:`rotate(-35 ${cx(i)} ${y0+14})`},svg); t.textContent=l; });
+  elx("text",{x:14,y:(y0+y1)/2,"text-anchor":"middle","font-size":11,fill:"#8A8A93",transform:`rotate(-90 14 ${(y0+y1)/2})`},svg).textContent="Net thrust (N)";
+}
+function profileDrawing(svg,A){
+  const W=760,H=240; clearSvg(svg); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const P=profiles(A.W); const xmax=P.L.xe, rmax=Math.max(...P.outer.map(p=>p[1]));
+  const pad=28; const sx=x=>pad+x/xmax*(W-2*pad), sy=r=>H/2-r/rmax*(H/2-pad-10);
+  const poly=(pts,neg)=>pts.map(p=>`${sx(p[0])},${neg?sy(-p[1]):sy(p[1])}`).join(" ");
+  const fill=[...P.outer.map(p=>[p[0],p[1]]),...P.hub.slice().reverse().map(p=>[p[0],p[1]])];
+  elx("polygon",{points:fill.map(p=>`${sx(p[0])},${sy(p[1])}`).join(" "),fill:"rgba(46,117,182,.22)",stroke:"none"},svg);
+  elx("polygon",{points:fill.map(p=>`${sx(p[0])},${sy(-p[1])}`).join(" "),fill:"rgba(46,117,182,.22)",stroke:"none"},svg);
+  elx("polyline",{points:poly(P.outer,false),fill:"none",stroke:"#9DC3E6","stroke-width":2},svg);
+  elx("polyline",{points:poly(P.outer,true),fill:"none",stroke:"#9DC3E6","stroke-width":2},svg);
+  elx("polyline",{points:poly(P.hub,false),fill:"none",stroke:"#7F7F7F","stroke-width":1.5},svg);
+  elx("polyline",{points:poly(P.hub,true),fill:"none",stroke:"#7F7F7F","stroke-width":1.5},svg);
+  const names=[["inlet",P.L.xc0/2],["compressor",(P.L.xc0+P.L.xd0)/2],["diffuser",(P.L.xd0+P.L.xb0)/2],["combustor",(P.L.xb0+P.L.xt0)/2],["turbine",(P.L.xt0+P.L.xn0)/2],["nozzle",(P.L.xn0+P.L.xe)/2]];
+  names.forEach(([n,x])=>elx("text",{x:sx(x),y:H-6,"text-anchor":"middle","font-size":10,fill:"#8A8A93"},svg).textContent=n);
+  elx("text",{x:W-pad,y:18,"text-anchor":"end","font-size":11,fill:"#E9EAEE"},svg).textContent=`length ${ff(P.L.xe,1)} mm`;
+}
+function tornado(svg,rows){
+  const W=760,H=260; clearSvg(svg); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pad={l:250,r:70,t:10,b:20}; const x0=pad.l,x1=W-pad.r; const cx=(x0+x1)/2, half=(x1-x0)/2;
+  const mx=Math.max(...rows.map(r=>Math.max(Math.abs(r.up),Math.abs(r.dn))))*1.15||1; const rh=(H-pad.t-pad.b)/rows.length;
+  rows.forEach((r,i)=>{ const y=pad.t+i*rh+rh*0.25,h=rh*0.5;
+    elx("rect",{x:cx,y,width:Math.abs(r.up)/mx*half,height:h,fill:"#FF6B1A"},svg);
+    elx("rect",{x:cx-Math.abs(r.dn)/mx*half,y,width:Math.abs(r.dn)/mx*half,height:h,fill:"#3A3A42"},svg);
+    elx("text",{x:x0-8,y:y+h/2+4,"text-anchor":"end","font-size":11,fill:"#D4D4D8"},svg).textContent=r.label;
+    elx("text",{x:x1+6,y:y+h/2+4,"font-size":10,fill:"#8A8A93"},svg).textContent=`±${ff(r.mag,2)} N`; });
+  elx("line",{x1:cx,y1:pad.t,x2:cx,y2:H-pad.b,stroke:"#55555E"},svg);
+}
+
+// ---------- 3D wireframe (drag to rotate) ----------
+let yaw=-0.9, pitch=0.35, dragging=false, lastX=0, lastY=0, geom=null;
+function setupCanvas(){
+  const cv=document.getElementById("view3d");
+  cv.addEventListener("mousedown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
+  window.addEventListener("mouseup",()=>dragging=false);
+  window.addEventListener("mousemove",e=>{ if(!dragging)return; yaw+=(e.clientX-lastX)*0.01; pitch+=(e.clientY-lastY)*0.01; lastX=e.clientX; lastY=e.clientY; draw3d(); });
+}
+function draw3d(){
+  const cv=document.getElementById("view3d"); const ctx=cv.getContext("2d"); const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H); if(!geom)return;
+  const cy=Math.cos(yaw), sy_=Math.sin(yaw), cp=Math.cos(pitch), sp_=Math.sin(pitch);
+  const scale=W/420;
+  const proj=(p)=>{ const x=p[0]-185, y=p[1], z=p[2];
+    const x1=x*cy - z*sy_, z1=x*sy_ + z*cy;
+    const y2=y*cp - z1*sp_;
+    return [W/2 + x1*scale, H/2 - y2*scale]; };
+  const line=(a,b,col,lw)=>{ const A=proj(a),B=proj(b); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke(); };
+  // rings and longitudinal lines of casing and hub
+  for(const part of [geom.P.outer, geom.P.hub]){
+    const col= part===geom.P.outer ? "rgba(157,195,230,0.55)" : "rgba(200,200,205,0.55)";
+    for(let i=0;i<part.length;i+=2){ const [x,r]=part[i]; let prev=null;
+      for(let k=0;k<=36;k++){ const a=2*Math.PI*k/36; const p=[x,r*Math.cos(a),r*Math.sin(a)];
+        if(prev) line(prev,p,col,0.8); prev=p; } }
+    for(let k=0;k<16;k++){ const a=2*Math.PI*k/16; let prev=null;
+      for(const [x,r] of part){ const p=[x,r*Math.cos(a),r*Math.sin(a)]; if(prev) line(prev,p,col,0.8); prev=p; } }
+  }
+  // blade plates in orange
+  ctx.strokeStyle="rgba(255,107,26,0.9)"; ctx.lineWidth=0.7;
+  for(const t of geom.blades){ const pts=t.map(proj); ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); ctx.lineTo(pts[1][0],pts[1][1]); ctx.lineTo(pts[2][0],pts[2][1]); ctx.closePath(); ctx.stroke(); }
+  ctx.fillStyle="#8A8A93"; ctx.font="12px sans-serif"; ctx.fillText("drag to rotate · orange = blade rows", 12, H-12);
+}
+
+// ---------- render everything ----------
+function render(A){
+  const W=A.W, st=W.st, c=A.cmp;
+  document.getElementById("liveThrust").textContent=`${ff(c.F0,2)} N`;
+  document.getElementById("liveSub").textContent=`SFC ${ff(c.S0,3)} kg/(daN·h) · exit ${W.x.choked?"choked":"unchoked"} · ${c.dF>=0?"+":""}${ff(c.dF,2)} % vs published 74 N`;
+  const cards=[["Net thrust",`${ff(c.F0,2)} N`,`published 74.0 N`,`${c.dF>=0?"+":""}${ff(c.dF,2)} %`],
+    ["Combustor length",`${ff(W.Lcomb*1000,1)} mm`,`outer Ø ${ff(2*W.R.rtcomb,1)} mm`,`${W.Lcomb*1000>=120&&W.Lcomb*1000<=180?"in range":"check"}`],
+    ["Uncertainty (RSS)",`±${ff(A.rssF,2)} N`,`${ff(100*A.rssF/c.F0,1)} % of thrust`,`SFC ±${ff(A.rssS,3)}`]];
+  const cd=document.getElementById("cards"); cd.innerHTML="";
+  for(const [h,b,s,d] of cards){ const e=document.createElement("div"); e.className="card";
+    e.innerHTML=`<div class="hd">${h}</div><div class="big">${b}</div><div class="sub">${s}</div><div class="dev">${d}</div>`; cd.appendChild(e); }
+  // station table
+  const keys=["2","C","3","4","e"]; const names={"2":"2 compressor inlet","C":"C compressor exit","3":"3 turbine inlet","4":"4 turbine exit","e":"e nozzle exit"};
+  document.getElementById("stationRows").innerHTML=keys.map(k=>{const s=st[k];return `<tr><td>${names[k]}</td><td class="num">${ff(s.Tt,1)}</td><td class="num">${ff(s.pt,1)}</td><td class="num">${ff(s.T,1)}</td><td class="num">${ff(s.p,2)}</td><td class="num">${ff(s.rho,4)}</td><td class="num">${ff(s.V,1)}</td><td class="num">${ff(s.M,3)}</td><td class="num">${ff(s.A*1e4,2)}</td></tr>`;}).join("");
+  // geometry summary
+  const R=W.R; document.getElementById("geomRows").innerHTML=[
+    ["Compressor inlet tip Ø / hub Ø (mm)",`${ff(2*R.rt2,1)} / ${ff(2*R.rh2,1)}`],
+    ["Compressor exit tip Ø / hub Ø (mm)",`${ff(2*R.rtC,1)} / ${ff(2*R.rhC,1)}`],
+    ["Combustor length, outer Ø (mm)",`${ff(W.Lcomb*1000,1)}, ${ff(2*R.rtcomb,1)}`],
+    ["Turbine inlet tip Ø / hub Ø (mm)",`${ff(2*R.rt3,1)} / ${ff(2*R.rh3,1)}`],
+    ["Turbine exit tip Ø / hub Ø (mm)",`${ff(2*R.rt4,1)} / ${ff(2*R.rh4,1)}`],
+    ["Nozzle exit Ø (mm)",`${ff(2*R.rexit,1)}`],
+    ["Overall length (mm)",`${ff(profiles(W).L.xe,1)}`]].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join("");
+  // checks
+  const cks=[["Continuity at every station", keys.every(k=>Math.abs(st[k].rho*st[k].V*st[k].A-(k==="2"||k==="C"?W.mdotA:W.mdotG))<1e-6)],
+    ["Ideal Tt2 matches closed form", Math.abs(A.Tt2c-A.ideal.Tt2)<0.1],
+    ["Thrust within model uncertainty", Math.abs(c.F0-74)<=A.rssF],
+    ["SFC within model uncertainty", Math.abs(c.S0-1.45)<=A.rssS],
+    ["Exhaust temperature within 10 K", Math.abs(c.T40-998)<=10],
+    ["Combustor length 120 to 180 mm", W.Lcomb*1000>=120&&W.Lcomb*1000<=180]];
+  const ul=document.getElementById("checks"); ul.innerHTML="";
+  cks.forEach(([n,ok])=>{const li=document.createElement("li"); li.className=ok?"":"fail"; li.textContent=`${n}`; ul.appendChild(li);});
+  const passed=cks.filter(x=>x[1]).length;
+  ul.insertAdjacentHTML("beforeend",`<li class="summary">${passed} of ${cks.length} checks pass</li>`);
+  // charts
+  barChart(document.getElementById("chartAreas"),keys.map(k=>k),keys.map(k=>st[k].A*1e4),{unit:"cm²",color:["#1F4E79","#2E75B6","#FF6B1A","#F4A259","#9DC3E6"]});
+  barChart(document.getElementById("chartDensity"),keys.map(k=>k),keys.map(k=>st[k].rho),{unit:"kg/m³",fmtv:x=>ff(x,3),color:["#1F4E79","#2E75B6","#FF6B1A","#F4A259","#9DC3E6"]});
+  lineChart(document.getElementById("chartPressure"),keys,[{ys:keys.map(k=>st[k].pt),color:"#1F4E79"},{ys:keys.map(k=>st[k].p),color:"#FF6B1A",dash:"6 4"}],{xlab:"station",ylab:"pressure (kPa)"});
+  lineChart(document.getElementById("chartMach"),keys,[{ys:keys.map(k=>st[k].M),color:"#1F4E79"}],{xlab:"station",ylab:"Mach number"});
+  hbar(document.getElementById("chartBudget"),A.budget.map(b=>b.label.split(" (")[0]),A.budget.map(b=>b.dF),{unit:"N"});
+  waterfall(document.getElementById("chartWaterfall"),A.idealF,A.wf,c.F0);
+  tornado(document.getElementById("chartSens"),A.budget.slice(0,5).map(b=>({label:b.label.split(" (")[0],up:b.dF,dn:-b.dF,mag:b.dF})));
+  lineChart(document.getElementById("chartMachSens"),A.ms.map(m=>m[0].replace("station ","st ")),[{ys:A.ms.map(m=>m[1]),color:"#FF6B1A"}],{xlab:"case",ylab:"area change (%)"});
+  profileDrawing(document.getElementById("chartProfile"),A);
+  geom=assembly(W); draw3d();
+  // comparison
+  document.getElementById("compRows").innerHTML=[
+    ["Net thrust (N)",ff(c.F0,2),"74.00",`${ff(c.dF,2)} %`],["SFC (kg/(daN·h))",ff(c.S0,3),"1.450",`${ff(100*(c.S0-1.45)/1.45,2)} %`],
+    ["Exhaust temperature (K)",ff(c.T40,1),"998.0",`${ff(c.dT,2)} %`]].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join("");
+}
+
+// ---------- downloads ----------
+function dl(kind){
+  if(!A) return;
+  const g=assembly(A.W);
+  if(kind==="obj") saveFile("engine_assembly.obj",toOBJ(g));
+  if(kind==="casing") saveFile("casing_outer.stl",toSTL(g.casing,"casing_outer"));
+  if(kind==="hub") saveFile("hub.stl",toSTL(g.hub,"hub"));
+  if(kind==="blades") saveFile("blades.stl",toSTL(g.blades,"blades"));
+  if(kind==="mtl") saveFile("engine_assembly.mtl","newmtl casing_mat\nKd 0.55 0.60 0.66\nnewmtl hub_mat\nKd 0.80 0.80 0.82\nnewmtl blade_mat\nKd 0.90 0.45 0.10\n");
+  if(kind==="csv"){
+    const keys=["2","C","3","4","e"]; const st=A.W.st;
+    let csv="station,total_T_K,total_p_kPa,static_T_K,static_p_kPa,density_kg_m3,velocity_m_s,mach,area_cm2\n";
+    for(const k of keys){const s=st[k]; csv+=[k,s.Tt,s.pt,s.T,s.p,s.rho,s.V,s.M,s.A*1e4].map(x=>typeof x==="number"?Number(x).toPrecision(8):x).join(",")+"\n";}
+    saveFile("station_results.csv",csv);
+  }
+  if(kind==="budget"){
+    let csv="input_and_uncertainty,effect_on_thrust_N,effect_on_SFC_kg_daN_h\n";
+    for(const b of A.budget) csv+=`"${b.label}",${b.dF.toPrecision(6)},${b.dS.toPrecision(6)}\n`;
+    csv+=`combined_RSS,${A.rssF.toPrecision(6)},${A.rssS.toPrecision(6)}\n`;
+    saveFile("error_budget.csv",csv);
+  }
+  if(kind==="fcmacro"){
+    const P=profiles(A.W);
+    const pts=(arr)=>arr.filter((_,i)=>i%4===0).concat([arr[arr.length-1]]).map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]);
+    const o=pts(P.outer), h=pts(P.hub).reverse();
+    const fmtp=(a)=>"["+a.map(p=>`(${p[0]}, ${p[1]})`).join(", ")+"]";
+    saveFile("build_gas_path.FCMacro",`# Turbojet gas-path annulus: FreeCAD 0.21 or later
+import os
+import FreeCAD as App
+import Part
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+doc = App.newDocument("TurbojetGasPath")
+outer = ${fmtp(o)}
+inner = ${fmtp(h)}
+profile_pts = [App.Vector(x, r, 0) for x, r in outer] + [App.Vector(x, r, 0) for x, r in inner]
+wire = Part.makePolygon(profile_pts + [profile_pts[0]])
+face = Part.Face(wire)
+body = face.revolve(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 360)
+part = doc.addObject("Part::Feature", "GasPathAnnulus")
+part.Shape = body
+doc.recompute()
+Part.export([part], os.path.join(OUT_DIR, "turbojet_gas_path.step"))
+print("exported STEP, volume mm^3:", round(body.Volume, 1))
+`);
+  }
+  if(kind==="json"){ saveFile("week3_results.json",JSON.stringify({stations:A.W.st,combustor:{length_mm:A.W.Lcomb*1000,area_cm2:A.Acomb*1e4},thrust_N:A.cmp.F0,uncertainty_N:A.rssF,budget:A.budget},null,1)); }
+}
+document.getElementById("run").addEventListener("click",run);
+document.getElementById("reset").addEventListener("click",()=>{ for(const [k,,,v] of INPUTS) document.getElementById("in_"+k).value=v; run(); });
+for(const [k] of INPUTS) document.getElementById("in_"+k).addEventListener("input",run);
+document.querySelectorAll("[data-dl]").forEach(b=>b.addEventListener("click",()=>dl(b.dataset.dl)));
+setupCanvas();
+run();
+</script></body></html>

@@ -1,0 +1,4 @@
+quantity,model,published,difference_percent
+net_thrust_N,73.743,74.0,-0.347
+SFC_kg_daN_h,1.4116,1.45,-2.65
+exhaust_T_K,996.28,998.0,-0.172

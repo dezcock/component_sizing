@@ -1,0 +1,5 @@
+case,area_change_percent
+"station 2, Mach 0.45-0.05",9.765
+"station 2, Mach 0.45+0.05",-7.512
+"station 3, Mach 0.20-0.05",31.988
+"station 3, Mach 0.20+0.05",-18.954

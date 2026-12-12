@@ -1,0 +1,12 @@
+input_and_uncertainty,effect_on_thrust_N,effect_on_SFC_kg_daN_h
+Air mass flow (±1 %),0.7374,0.0
+Turbine entry temperature (±10 K),0.8184,0.00484
+Compressor efficiency (±0.02),1.298,0.01884
+Turbine efficiency (±0.02),1.1742,0.02284
+Nozzle coefficient (±0.02),0.7642,0.01478
+Combustor pressure loss (±0.01),0.8963,0.01737
+Mechanical efficiency (±0.01),0.503,0.00969
+Inlet pressure recovery (±0.01),0.8685,0.01682
+Combustion efficiency (±0.01),0.023,0.01396
+Fuel heating value (±1 %),0.0227,0.01382
+combined_RSS,2.5831,0.04672
